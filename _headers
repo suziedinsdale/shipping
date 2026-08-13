@@ -1,0 +1,11 @@
+# Portable header rules — honoured by Netlify and Cloudflare Pages.
+# Mirrors netlify.toml so the app is secure on either host.
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+/prices.json
+  Cache-Control: no-store

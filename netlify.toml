@@ -1,0 +1,21 @@
+# Netlify configuration for the Cello Shipping Cost Lookup.
+# Static site — nothing to build, publish the repo root as-is.
+
+[build]
+  publish = "."
+  command = ""
+
+# Security headers applied to every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+
+# The rate data must never be cached by shared/CDN layers.
+[[headers]]
+  for = "/prices.json"
+  [headers.values]
+    Cache-Control = "no-store"
