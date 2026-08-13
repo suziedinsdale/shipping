@@ -1,0 +1,11 @@
+# The workbook is the source of truth but lives in its shared location,
+# not in the repo. prices.json (generated from it) IS committed.
+Cello_EU_Shipping_Costs_verified_v2.xlsx
+*.xlsx
+
+# Local recalc helper copied in from the xlsx skill.
+recalc.py
+
+# Node / tooling noise
+node_modules/
+.DS_Store

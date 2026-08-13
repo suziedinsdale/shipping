@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Cello Shipping Cost Lookup</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <!--
+    Netlify Identity widget.
+    Only used when AUTH_MODE === 'netlify' in app.js. Harmless otherwise.
+    If you gate the whole site at the edge (Cloudflare Access), set AUTH_MODE
+    to 'edge' in app.js and you can delete this script tag.
+  -->
+  <script defer src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <!-- ==================== AUTH GATE ==================== -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <h1 class="gate-title">Cello Shipping Cost Lookup</h1>
+      <p class="gate-sub">These are Cello's contracted carrier rates. You need to sign in to view them.</p>
+      <button id="gate-login" class="btn btn-primary" type="button">Sign in</button>
+      <p id="gate-msg" class="gate-msg" role="status"></p>
+    </div>
+  </div>
+
+  <!-- ==================== APP ==================== -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1 class="brand-title">Shipping Cost Lookup</h1>
+          <p class="brand-meta" id="brand-meta"><!-- filled from prices.json meta --></p>
+        </div>
+        <button id="logout" class="btn btn-ghost btn-sm" type="button" hidden>Sign out</button>
+      </div>
+
+      <div class="controls">
+        <label class="search" for="search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              d="M21 21l-4.3-4.3M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+          <input id="search" type="search" inputmode="search" autocomplete="off"
+            autocapitalize="characters" spellcheck="false"
+            placeholder="Search model — e.g. C43RK, air fryer, 55&quot;" aria-label="Search products" />
+          <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+        </label>
+
+        <div class="filters">
+          <div class="segmented" id="destinations" role="radiogroup" aria-label="Destination country">
+            <!-- destination chips injected here -->
+          </div>
+          <div class="segmented segmented-sm" id="range-filter" role="radiogroup" aria-label="Product range">
+            <!-- range filter chips injected here -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="results" id="results" aria-live="polite">
+      <!-- result cards injected here -->
+    </main>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+
+    <!-- ==================== ABOUT / CAVEATS ==================== -->
+    <section class="about">
+      <details id="about-details">
+        <summary>About these prices &mdash; read before quoting</summary>
+        <div class="about-body">
+          <dl class="about-facts" id="about-facts"><!-- meta facts --></dl>
+
+          <h2 class="about-h">How to read a result</h2>
+          <ul class="about-list">
+            <li><strong>The headline is the cheapest carrier</strong> for the country you have selected. Expand a card to see both carriers and the carton detail.</li>
+            <li><strong class="tag-dpd-inline">DPD prices are indicative.</strong> They are list prices with DPD's energy surcharge set to zero because DPD has never supplied it, so every DPD figure is understated. Do not quote a DPD number to a customer as final.</li>
+            <li><strong class="tag-close-inline">&ldquo;Too close to call&rdquo;</strong> means DPD wins by less than 3.25% &mdash; smaller than DHL's energy surcharge, so the win sits inside the DPD margin of error. Confirm before quoting.</li>
+            <li>When there is no price, the reason is shown (<em>no rate</em>, <em>pallet freight required</em>, <em>weight missing</em>, <em>carton outstanding</em>). No number is ever invented.</li>
+          </ul>
+
+          <h2 class="about-h">Caveats from the rate model</h2>
+          <ul class="about-list" id="about-caveats"><!-- meta.caveats --></ul>
+
+          <h2 class="about-h">Known gaps</h2>
+          <ul class="about-list">
+            <li>No DPD domestic German rate card has been loaded, so <strong>Germany is DHL only</strong>. Robert is the contact for sourcing it.</li>
+            <li>DPD's energy surcharge is unknown. When it arrives it goes in one cell on the DPD Rate Card tab and every price recalculates.</li>
+            <li>Six models have no carton dimensions and cannot be priced: C2426TZF, C2426TZH, C3225TZ, C4025TZ, C5025TZ4K, and CQ6525TZ. The last is held out separately because its source carton is the 50&Prime; box.</li>
+            <li>Declared parcel weights have been running under actual. DHL re-weighed 33 parcels in June and recharged &euro;42.92. TVs use net weight plus a 1.5&nbsp;kg allowance, which sits inside the gap DHL measured &mdash; but it is an allowance, not a measurement.</li>
+          </ul>
+
+          <p class="about-foot" id="about-foot"><!-- source + generated --></p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <template id="card-template">
+    <article class="card" tabindex="0" aria-expanded="false">
+      <div class="card-head">
+        <div class="card-id">
+          <h2 class="card-model"></h2>
+          <div class="card-badges"></div>
+        </div>
+        <div class="card-headline"></div>
+      </div>
+      <div class="card-detail" hidden></div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
